@@ -1,4 +1,4 @@
-package com.ndroid.p2.viewmodel
+package com.ndroid.p2.screens.viewmodel
 
 import android.net.NetworkRequest
 import android.util.Log
@@ -34,15 +34,16 @@ class LoginScreenViewmodel @Inject constructor(private val repository: MyReposit
             val result = repository.login(LoginRequest(email, password))
             _loginState.value = result
 
+
             when(result) {
                 is NetworkResult.Success -> {
                     val loginResponse = result.data
                     Log.d("loginResult", "Login successful: ${loginResponse.message}")
-                    Log.d("loginResult", "Access token: ${loginResponse.data.access_token}")
-                    Log.d("loginResult", "Refresh token: ${loginResponse.data.refresh_token}")
+                    Log.d("loginResult", "Access token: ${loginResponse.data?.access_token}")
+                    Log.d("loginResult", "Refresh token: ${loginResponse.data?.refresh_token}")
                 }
                 is NetworkResult.Error -> {
-                    Log.e("loginResult", "Login failed: ${result.message}")
+                    Log.e("loginResult", "Login failed: $result")
                     Log.e("loginResult", "Error Code: ${result.code}")
                 }
                 NetworkResult.Loading -> {

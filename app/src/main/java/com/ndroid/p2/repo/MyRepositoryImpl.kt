@@ -1,5 +1,6 @@
 package com.ndroid.p2.repo
 
+import com.google.gson.Gson
 import com.ndroid.p2.models.LoginRequest
 import com.ndroid.p2.models.LoginResponse
 import com.ndroid.p2.network.NetworkResult
@@ -15,15 +16,32 @@ class MyRepositoryImpl(private val retrofitApiService: RetrofitApiService) : MyR
     override suspend fun login(loginRequest: LoginRequest): NetworkResult<LoginResponse> {
         return try {
             val response = retrofitApiService.login(loginRequest)
+
             if (response.isSuccessful) {
+                // HTTP 200 - check internal status
                 response.body()?.let { loginResponse ->
-                    NetworkResult.Success(loginResponse)
+                    if (loginResponse.statusCode == 200 && loginResponse.data != null) {
+                        NetworkResult.Success(loginResponse)
+                    } else {
+                        NetworkResult.Error(loginResponse.message ?: "Login failed")
+                    }
                 } ?: NetworkResult.Error("Empty response body")
             } else {
-                NetworkResult.Error("HTTP ${response.code()}: ${response.message()}")
+                // HTTP 400/500 - but might still have JSON body with error details
+                val errorBody = response.errorBody()?.string()
+                try {
+                    // Try to parse the error body as JSON
+                    val gson = Gson()
+                    val errorResponse = gson.fromJson(errorBody, LoginResponse::class.java)
+                    NetworkResult.Error(errorResponse.message ?: "Login failed")
+                } catch (e: Exception) {
+                    // If parsing fails, return generic error
+                    NetworkResult.Error("HTTP ${response.code()}: ${response.message()}")
+                }
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message)
+            NetworkResult.Error(e.message ?: "Network error")
         }
     }
+
 }

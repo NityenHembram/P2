@@ -64,45 +64,67 @@ import com.ndroid.p2.screens.LoginScreen
 import com.ndroid.p2.screens.PlayListScreen
 import com.ndroid.p2.screens.SongScreen
 import com.ndroid.p2.ui.theme.P2Theme
+import com.ndroid.p2.utils.AppNavigation
+import com.ndroid.p2.utils.SharePreferenceManger
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @Inject
+    lateinit var sharePreferenceManger: SharePreferenceManger
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             P2Theme {
-                LoginNavigation()
+                AppNavigation(sharePreferenceManger = sharePreferenceManger)
             }
         }
     }
 }
 
 @Composable
-fun LoginNavigation() {
+fun LoginNavigation(sharePreferenceManger: SharePreferenceManger) {
     val navController = rememberNavController()
+
+    // Determine start destination based on token
+    val startDestination = if (sharePreferenceManger.accessToken?.isNotEmpty() == true) {
+        "playlist"
+    } else {
+        "login"
+    }
 
     NavHost(
         navController = navController,
-        startDestination = "login"
+        startDestination = startDestination
     ) {
         composable("login") {
-            LoginScreen(
-                onNavigateToPlayList = {
-                    navController.navigate("playlist") {
-                        popUpTo("login") { inclusive = true }
-                    }
-                }
-            )
+//            LoginScreen(
+//                onNavigateToPlayList = {
+//                    navController.navigate("playlist") {
+//                        popUpTo("login") { inclusive = true }
+//                    }
+//                }
+//            )
         }
         composable("playlist") {
-            PlayListScreen()
+//            PlayListScreen(
+//                onLogoutClick = {
+//                    navController.navigate("login"){
+//                        popUpTo("playlist") { inclusive = true }
+//                    }
+//                }
+//            )
+//        }
         }
+
     }
 }
 
@@ -117,9 +139,9 @@ fun CustomNavHost(
         startDestination = startDestination.route,
         modifier = Modifier.padding(paddingValues)
     ) {
-        composable(Destination.SONGS.route) { SongScreen() }
-        composable(Destination.PLAYLISTS.route) { PlayListScreen() }
-        composable(Destination.ALBUM.route) { AlbumScreen() }
+//        composable(Destination.SONGS.route) { SongScreen() }
+//        composable(Destination.PLAYLISTS.route) { PlayListScreen() }
+//        composable(Destination.ALBUM.route) { AlbumScreen() }
     }
 }
 
@@ -193,11 +215,11 @@ fun CustomNavBar() {
                     .fillMaxSize()
                     .padding(innerPadding)
             ) { page ->
-                when (pages[page]) {
-                    Destination.SONGS -> SongScreen()
-                    Destination.ALBUM -> AlbumScreen()
-                    Destination.PLAYLISTS -> PlayListScreen()
-                }
+//                when (pages[page]) {
+//                    Destination.SONGS -> SongScreen()
+//                    Destination.ALBUM -> AlbumScreen()
+//                    Destination.PLAYLISTS -> PlayListScreen()
+//                }
             }
         }
     }

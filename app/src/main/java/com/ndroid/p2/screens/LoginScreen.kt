@@ -49,12 +49,13 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.ndroid.p2.network.NetworkResult
-import com.ndroid.p2.viewmodel.LoginScreenViewmodel
+import com.ndroid.p2.utils.SharePreferenceManger
+import com.ndroid.p2.utils.Utilies.Companion.isEmailValid
+import com.ndroid.p2.screens.viewmodel.LoginScreenViewmodel
 
 /**
  * Created by Nityen on 16-10-2025.
@@ -63,29 +64,39 @@ import com.ndroid.p2.viewmodel.LoginScreenViewmodel
 @Composable
 fun LoginScreen(
     viewmodel: LoginScreenViewmodel = hiltViewModel(),
-    onNavigateToPlayList: () -> Unit = {}
+    onNavigateToPlayList: () -> Unit = {},
+    sharePreferenceManger: SharePreferenceManger
 ) {
 
     var emailText by remember { mutableStateOf("") }
     var passwordText by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
+    var showPasswordError = remember { mutableStateOf(false) }
+    var showEmptyEmailError = remember { mutableStateOf(false) }
+
 
     // Collect login state
     val loginState by viewmodel.loginState.collectAsState()
 
     // Handle login state changes
     LaunchedEffect(loginState) {
-        when (loginState) {
+        when (val currentState = loginState) {
             is NetworkResult.Success -> {
+                val loginResponse = currentState.data
+                // Store login response in shared ViewModel
+                sharePreferenceManger.saveLoginData(loginResponse)
                 onNavigateToPlayList()
                 viewmodel.resetLoginState()
             }
+
             is NetworkResult.Error -> {
                 // Error handling will be shown in UI
             }
+
             NetworkResult.Loading -> {
                 // Loading state will be shown in UI
             }
+
             null -> {
                 // Initial state
             }
@@ -99,6 +110,7 @@ fun LoginScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(paddingValues)
                 .background(
                     brush = Brush.radialGradient(
                         colors = listOf(
@@ -143,7 +155,10 @@ fun LoginScreen(
                         )
                         TextField(
                             value = emailText,
-                            onValueChange = { emailText = it },
+                            onValueChange = {
+                                emailText = it
+                                showEmptyEmailError.value = false
+                            },
                             textStyle = TextStyle(
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.ExtraBold
@@ -171,6 +186,18 @@ fun LoginScreen(
                                 )
                             }
                         )
+                        if (!emailText.isEmailValid() && emailText.isNotBlank()) {
+                            Text(
+                                "Please enter a valid email", fontSize = 12.sp,
+                                color = Color.Red
+                            )
+                        }
+                        if (showEmptyEmailError.value) {
+                            Text(
+                                "Please enter email.", fontSize = 12.sp,
+                                color = Color.Red
+                            )
+                        }
                     }
 
                     Column(modifier = Modifier.padding(14.dp)) {
@@ -183,7 +210,10 @@ fun LoginScreen(
                         )
                         TextField(
                             value = passwordText,
-                            onValueChange = { passwordText = it },
+                            onValueChange = {
+                                passwordText = it
+                                showPasswordError.value = false
+                            },
                             textStyle = TextStyle(
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.ExtraBold
@@ -204,7 +234,7 @@ fun LoginScreen(
                                 imeAction = ImeAction.Done
                             ),
                             leadingIcon = {
-                                Icon (
+                                Icon(
                                     imageVector = Icons.Filled.Password,
                                     contentDescription = "Password Icon",
                                     tint = Color.White
@@ -225,6 +255,13 @@ fun LoginScreen(
                                 )
                             }
                         )
+
+                        if (showPasswordError.value) {
+                            Text(
+                                "Please enter password.", fontSize = 12.sp,
+                                color = Color.Red
+                            )
+                        }
                     }
 
                     // Error message display
@@ -242,6 +279,12 @@ fun LoginScreen(
                             if (emailText.isNotBlank() && passwordText.isNotBlank()) {
                                 viewmodel.doLogin(emailText, passwordText)
                             }
+                            if(passwordText.isBlank()) {
+                                showPasswordError.value = true
+                            }
+                            if(emailText.isBlank()){
+                                showEmptyEmailError.value = true
+                            }
                         },
                         enabled = loginState !is NetworkResult.Loading,
                         modifier = Modifier
@@ -258,6 +301,7 @@ fun LoginScreen(
                             is NetworkResult.Loading -> {
                                 Text("Logging in...")
                             }
+
                             else -> {
                                 Text("Log in")
                             }
@@ -271,6 +315,7 @@ fun LoginScreen(
         }
     }
 }
+
 
 @Composable
 fun RegisterText(onRegisterClick: () -> Unit) {

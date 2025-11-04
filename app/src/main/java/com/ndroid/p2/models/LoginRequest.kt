@@ -1,5 +1,7 @@
 package com.ndroid.p2.models
 
+import com.google.gson.annotations.SerializedName
+
 
 /**
  * Created by Nityen on 23-10-2025.
@@ -8,6 +10,6 @@ package com.ndroid.p2.models
 
 
 data class LoginRequest(
-
-    val user_name:String,
-    val password: String)
+    @SerializedName("email") val email:String,
+    @SerializedName("password") val password: String
+)
