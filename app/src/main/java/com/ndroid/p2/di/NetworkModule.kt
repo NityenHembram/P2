@@ -1,13 +1,16 @@
 package com.ndroid.p2.di
 
+import android.util.Log
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import com.ndroid.p2.network.AppConstant
 import com.ndroid.p2.network.RetrofitApiService
+import com.ndroid.p2.utils.SharePreferenceManger
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
+import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -29,11 +32,46 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideHttpClient(): OkHttpClient{
+    fun provideAuthInterceptor(sharePreferenceManger: SharePreferenceManger): Interceptor {
+        return Interceptor { chain ->
+            val originalRequest = chain.request()
+            val token = sharePreferenceManger.accessToken
+
+            val requestBuilder = originalRequest.newBuilder()
+
+            Log.d("token", "access token: $token")
+            if (!token.isNullOrEmpty()) {
+                requestBuilder.addHeader("Authorization", "Bearer $token")
+            }
+
+            chain.proceed(requestBuilder.build())
+
+        }
+    }
+
+    @Provides
+    @Singleton
+    fun provideHttpClient(authInterceptor: Interceptor): OkHttpClient {
         val loggerInterceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
+
+//        // Header interceptor for common headers
+//        val headerInterceptor = okhttp3.Interceptor { chain ->
+//            val originalRequest = chain.request()
+//            val requestBuilder = originalRequest.newBuilder()
+//                .addHeader("Content-Type", "application/json")
+//                .addHeader("Accept", "application/json")
+//                // Add more common headers here
+//                // .addHeader("Authorization", "Bearer your_token_here")
+//                // .addHeader("User-Agent", "YourApp/1.0")
+//
+//            chain.proceed(requestBuilder.build())
+//        }
+
         return OkHttpClient.Builder()
+             // Add header interceptor first
+            .addInterceptor(authInterceptor)    // Add auth interceptor
             .addInterceptor(loggerInterceptor)
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
@@ -44,7 +82,7 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit{
+    fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit {
         val contentType = "application/json".toMediaType()
 
         val json = Json {
@@ -62,13 +100,7 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideRetrofitApiService(retrofit: Retrofit): RetrofitApiService{
+    fun provideRetrofitApiService(retrofit: Retrofit): RetrofitApiService {
         return retrofit.create(RetrofitApiService::class.java)
     }
-
-
-
-
-
-
 }

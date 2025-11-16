@@ -46,8 +46,8 @@ fun P2Theme(
     content: @Composable () -> Unit
 ) {
 
-    val appTypography = Typography(bodyLarge = TextStyle(fontFamily = FontFamily(Font(R.font.montserrat_variablefont)))
-    , titleLarge = TextStyle(fontFamily = FontFamily(Font(R.font.montserrat_variablefont))))
+    val appTypography = Typography(bodyLarge = TextStyle(fontFamily = FontFamily(Font(R.font.robotoslab)))
+    , titleLarge = TextStyle(fontFamily = FontFamily(Font(R.font.robotoslab))))
 
 
     val colorScheme = when {

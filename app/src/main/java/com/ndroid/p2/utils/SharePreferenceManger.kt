@@ -59,6 +59,7 @@ class SharePreferenceManger @Inject constructor(@ApplicationContext context: Con
                 putString(KEY_REFRESH_TOKEN, loginResponse.data.refresh_token)
                 putBoolean(KEY_IS_LOGGED_IN, true)
                 putLong(KEY_LAST_LOGIN, System.currentTimeMillis())
+                putLong(KEY_USER_ID, loginResponse.data.id)
             }
         }
     }
@@ -66,6 +67,7 @@ class SharePreferenceManger @Inject constructor(@ApplicationContext context: Con
     override fun getStoredLoginResponse(): LoginResponse? {
         val accessToken = this.accessToken
         val refreshToken = this.refreshToken
+        val userId = this.userId
 
         return if (!accessToken.isNullOrEmpty() && !refreshToken.isNullOrEmpty()) {
             LoginResponse(
@@ -73,7 +75,8 @@ class SharePreferenceManger @Inject constructor(@ApplicationContext context: Con
                 message = "Login successful (from stored data)",
                 data = com.ndroid.p2.models.AuthData(
                     access_token = accessToken,
-                    refresh_token = refreshToken
+                    refresh_token = refreshToken,
+                    id = userId
                 )
             )
         } else {

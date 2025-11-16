@@ -33,8 +33,6 @@ class LoginScreenViewmodel @Inject constructor(private val repository: MyReposit
 
             val result = repository.login(LoginRequest(email, password))
             _loginState.value = result
-
-
             when(result) {
                 is NetworkResult.Success -> {
                     val loginResponse = result.data

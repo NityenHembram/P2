@@ -58,11 +58,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.ndroid.p2.screens.AlbumScreen
-import com.ndroid.p2.screens.HomeScreen
-import com.ndroid.p2.screens.LoginScreen
-import com.ndroid.p2.screens.PlayListScreen
-import com.ndroid.p2.screens.SongScreen
 import com.ndroid.p2.ui.theme.P2Theme
 import com.ndroid.p2.utils.AppNavigation
 import com.ndroid.p2.utils.SharePreferenceManger
@@ -79,16 +74,20 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var sharePreferenceManger: SharePreferenceManger
 
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+//        enableEdgeToEdge()
         setContent {
-            P2Theme {
+            P2Theme(darkTheme = true) {
                 AppNavigation(sharePreferenceManger = sharePreferenceManger)
+//                CustomNavBar();
             }
         }
     }
 }
+
+
 
 @Composable
 fun LoginNavigation(sharePreferenceManger: SharePreferenceManger) {

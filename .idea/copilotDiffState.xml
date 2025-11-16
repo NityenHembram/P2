@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CopilotDiffPersistence">
+    <option name="pendingDiffs">
+      <map>
+        <entry key="$PROJECT_DIR$/app/src/main/java/com/ndroid/p2/models/CartItem.kt">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/app/src/main/java/com/ndroid/p2/models/CartItem.kt" />
+              <option name="updatedContent" value="package com.ndroid.p2.models&#10;&#10;/**&#10; * Data class representing an item in the shopping cart&#10; */&#10;data class CartItem(&#10;    val product: Product,&#10;    var quantity: Int&#10;)" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/app/src/main/java/com/ndroid/p2/models/Product.kt">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/app/src/main/java/com/ndroid/p2/models/Product.kt" />
+              <option name="updatedContent" value="package com.ndroid.p2.models&#10;&#10;import androidx.compose.ui.graphics.Color&#10;&#10;/**&#10; * Data class representing a product in the e-commerce application&#10; */&#10;data class Product(&#10;    val id: Int,&#10;    val name: String,&#10;    val price: Double,&#10;    val category: String,&#10;    val rating: Float,&#10;    val reviewCount: Int,&#10;    val description: String,&#10;    val specifications: Map&lt;String, String&gt;,&#10;    val imageColor: Color,&#10;    val reviews: List&lt;Review&gt;&#10;)" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/app/src/main/java/com/ndroid/p2/models/Review.kt">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/app/src/main/java/com/ndroid/p2/models/Review.kt" />
+              <option name="updatedContent" value="package com.ndroid.p2.models&#10;&#10;/**&#10; * Data class representing a product review&#10; */&#10;data class Review(&#10;    val userName: String,&#10;    val rating: Float,&#10;    val comment: String,&#10;    val date: String&#10;)" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>

@@ -1,17 +1,18 @@
 package com.ndroid.p2.repo
 
+import android.net.Network
+import android.util.Log
 import com.google.gson.Gson
 import com.ndroid.p2.models.LoginRequest
 import com.ndroid.p2.models.LoginResponse
+import com.ndroid.p2.models.product.ProductResponse
+import com.ndroid.p2.models.users.UserDetailsResponse
 import com.ndroid.p2.network.NetworkResult
 import com.ndroid.p2.network.RetrofitApiService
-
-
+import retrofit2.Response
 /**
  * Created by Nityen on 17-10-2025.
  */
-
-
 class MyRepositoryImpl(private val retrofitApiService: RetrofitApiService) : MyRepository {
     override suspend fun login(loginRequest: LoginRequest): NetworkResult<LoginResponse> {
         return try {
@@ -44,4 +45,36 @@ class MyRepositoryImpl(private val retrofitApiService: RetrofitApiService) : MyR
         }
     }
 
+
+    override suspend fun getProductList(): NetworkResult<ProductResponse> {
+        val productList = retrofitApiService.getProductList()
+        Log.d("newlist", "getProductList: ${productList.errorBody()}")
+        return try {
+            if (productList.isSuccessful) {
+                productList.body()?.let { response ->
+                    NetworkResult.Success(response)
+                } ?: NetworkResult.Error("List Is Empty")
+            } else {
+                NetworkResult.Error("Something went wrong", 201)
+            }
+        } catch (e: Exception) {
+            NetworkResult.Error(e.message ?: "Network error")
+        }
+    }
+
+    override suspend fun getUserById(id: Int): NetworkResult<UserDetailsResponse?> {
+        return try {
+            val response = retrofitApiService.getUserById(id)
+            if (response.isSuccessful && response.body() != null) {
+                NetworkResult.Success(response.body())
+            } else {
+                val errorBody = response.errorBody()?.string()
+                val errorMsg =
+                    if (!errorBody.isNullOrEmpty()) errorBody else "Something went wrong"
+                NetworkResult.Error(errorMsg)
+            }
+        } catch (e: Exception) {
+            NetworkResult.Error(e.message ?: "Network error")
+        }
+    }
 }

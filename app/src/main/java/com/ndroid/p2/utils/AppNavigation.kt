@@ -5,9 +5,8 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.ndroid.p2.screens.HomeScreen
 import com.ndroid.p2.screens.LoginScreen
-import com.ndroid.p2.screens.PlayListScreen
+import com.ndroid.p2.screens.ProductHomeScreen
 import javax.inject.Inject
 
 
@@ -22,6 +21,7 @@ fun AppNavigation(modifier: Modifier = Modifier, sharePreferenceManger: SharePre
     val hasLoggedIn = sharePreferenceManger.hasValidTokens()
     val routeTo = if(hasLoggedIn) AppScreens.HomeScreen.route else AppScreens.LoginScreen.route
 
+
     NavHost(controller, startDestination = routeTo) {
         composable(AppScreens.LoginScreen.route) {
             LoginScreen( onNavigateToPlayList = {
@@ -32,7 +32,8 @@ fun AppNavigation(modifier: Modifier = Modifier, sharePreferenceManger: SharePre
         }
 
         composable(AppScreens.HomeScreen.route) {
-            HomeScreen()
+            ProductHomeScreen(sharePreferenceManger, controller
+               )
 //            PlayListScreen(onLogoutClick = {
 //                sharePreferenceManger.clearAuthData()
 //                controller.navigate(AppScreens.LoginScreen.route)

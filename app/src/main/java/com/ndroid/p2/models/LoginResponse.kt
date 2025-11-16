@@ -16,5 +16,6 @@ data class LoginResponse(
 @Serializable
 data class AuthData(
     val access_token: String,
-    val refresh_token: String
+    val refresh_token: String,
+    val id: Long
 )
